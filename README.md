@@ -1,3 +1,4 @@
+[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/2ZrKnCg1)
 # Projet collectif S.2
 
 Éléménts à renseigner pour la soutenance :
@@ -15,7 +16,7 @@
 
 | Étudiants    | Prénom NOM  |
 | :----------- | :---------- |
-| Étudiant 1   | à compléter |
-| Étudiant 2   | à compléter |
-| Étudiant 3   | à compléter |
+| Étudiant 1   | Nathan BATISTA BALANCHE |
+| Étudiant 2   | Mathis DESRACHES |
+| Étudiant 3   | Mathis MICHEL |
 | (Étudiant 4) | à compléter |
