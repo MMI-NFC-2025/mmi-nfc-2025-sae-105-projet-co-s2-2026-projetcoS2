@@ -1,0 +1,189 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+---
+
+<Layout>
+  <main class="min-h-screen bg-slate-50 px-6 py-16 sm:px-10 lg:px-16">
+    <div class="mx-auto w-full max-w-xl rounded-[32px] bg-white p-8 shadow-xl shadow-slate-200">
+      <div class="mb-8 flex flex-col gap-2 text-center">
+        <p class="text-sm uppercase tracking-[0.35em] text-[#FF6200]">Bienvenue</p>
+        <h1 class="text-3xl font-black text-slate-950 sm:text-4xl">Connexion / Inscription</h1>
+        <p class="mx-auto max-w-md text-sm leading-6 text-slate-600">Crée ton compte ou connecte-toi pour commencer à utiliser Wenddy.</p>
+      </div>
+
+      <div class="mb-6 flex items-center justify-center gap-3 rounded-full bg-slate-100 p-1">
+        <button id="loginModeBtn" type="button" class="flex-1 rounded-full bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition shadow-sm">Se connecter</button>
+        <button id="signupModeBtn" type="button" class="flex-1 rounded-full px-4 py-3 text-sm font-semibold text-slate-700 transition">Créer un compte</button>
+      </div>
+
+      <form id="authForm" class="space-y-5">
+        <div id="nameField" class="hidden">
+          <label class="block text-sm font-semibold text-slate-700">Pseudo</label>
+          <input id="usernameInput" type="text" placeholder="Ton pseudo" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#FF6200] focus:ring-2 focus:ring-[#FF6200]/20" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700">Email</label>
+          <input id="emailInput" type="email" placeholder="Ton email" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#FF6200] focus:ring-2 focus:ring-[#FF6200]/20" required />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700">Mot de passe</label>
+          <input id="passwordInput" type="password" placeholder="Ton mot de passe" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#FF6200] focus:ring-2 focus:ring-[#FF6200]/20" required />
+        </div>
+
+        <div id="confirmPasswordField" class="hidden">
+          <label class="block text-sm font-semibold text-slate-700">Confirmer le mot de passe</label>
+          <input id="confirmPasswordInput" type="password" placeholder="Confirme ton mot de passe" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#FF6200] focus:ring-2 focus:ring-[#FF6200]/20" />
+        </div>
+
+        <div id="formMessage" class="min-h-[1.5rem] text-sm text-center font-medium text-red-600"></div>
+
+        <Button type="submit" class="w-full rounded-full bg-[#FF6200] text-white px-6 py-3 text-sm font-semibold hover:bg-orange-600 transition disabled:opacity-50">Se connecter</Button>
+      </form>
+
+      <div class="mt-4 text-center text-sm text-slate-600">
+        <button id="switchModeLink" type="button" class="font-semibold text-[#FF6200] underline-offset-4 hover:underline">Créer un compte</button>
+      </div>
+
+      <div class="mt-8 flex justify-center">
+        <Button href="/" variant="secondary" class="rounded-full px-8 py-3">Retour à l'accueil</Button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import { login, registerUser, isAuthenticated } from '../../backend/backend.mjs';
+
+    const loginModeBtn = document.querySelector('#loginModeBtn') as HTMLButtonElement;
+    const signupModeBtn = document.querySelector('#signupModeBtn') as HTMLButtonElement;
+    const switchModeLink = document.querySelector('#switchModeLink') as HTMLButtonElement;
+    const authForm = document.querySelector('#authForm') as HTMLFormElement;
+    const nameField = document.querySelector('#nameField') as HTMLDivElement;
+    const confirmPasswordField = document.querySelector('#confirmPasswordField') as HTMLDivElement;
+    const submitButton = authForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const formMessage = document.querySelector('#formMessage') as HTMLDivElement;
+    const usernameInput = document.querySelector('#usernameInput') as HTMLInputElement;
+    const emailInput = document.querySelector('#emailInput') as HTMLInputElement;
+    const passwordInput = document.querySelector('#passwordInput') as HTMLInputElement;
+    const confirmPasswordInput = document.querySelector('#confirmPasswordInput') as HTMLInputElement;
+
+    let currentMode = 'login';
+
+    function setMode(mode: 'login' | 'signup') {
+      currentMode = mode;
+      const isLogin = mode === 'login';
+      
+      nameField.classList.toggle('hidden', isLogin);
+      confirmPasswordField.classList.toggle('hidden', isLogin);
+      
+      loginModeBtn.classList.toggle('bg-white', isLogin);
+      loginModeBtn.classList.toggle('text-slate-900', isLogin);
+      loginModeBtn.classList.toggle('shadow-sm', isLogin);
+      loginModeBtn.classList.toggle('text-slate-700', !isLogin);
+      
+      signupModeBtn.classList.toggle('bg-white', !isLogin);
+      signupModeBtn.classList.toggle('text-slate-900', !isLogin);
+      signupModeBtn.classList.toggle('shadow-sm', !isLogin);
+      signupModeBtn.classList.toggle('text-slate-700', isLogin);
+      
+      submitButton.textContent = isLogin ? 'Se connecter' : 'Créer un compte';
+      switchModeLink.textContent = isLogin ? 'Créer un compte' : 'Se connecter';
+      formMessage.textContent = '';
+    }
+
+    function showMessage(message: string, type = 'error') {
+      formMessage.textContent = message;
+      formMessage.className = `min-h-[1.5rem] text-sm text-center font-medium ${
+        type === 'error' ? 'text-red-600' : 'text-green-600'
+      }`;
+    }
+
+    loginModeBtn.addEventListener('click', () => setMode('login'));
+    signupModeBtn.addEventListener('click', () => setMode('signup'));
+    switchModeLink.addEventListener('click', () => setMode(currentMode === 'login' ? 'signup' : 'login'));
+
+    authForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      formMessage.textContent = '';
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showMessage('Veuillez remplir l’email et le mot de passe.');
+        return;
+      }
+
+      if (currentMode === 'signup') {
+        const passwordConfirm = confirmPasswordInput.value;
+        if (!passwordConfirm) {
+          showMessage('Veuillez confirmer votre mot de passe.');
+          return;
+        }
+        if (password !== passwordConfirm) {
+          showMessage('Les mots de passe ne correspondent pas.');
+          return;
+        }
+        if (password.length < 8) {
+          showMessage('Le mot de passe doit faire au moins 8 caractères.');
+          return;
+        }
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Chargement...';
+
+      try {
+        let authData;
+
+        if (currentMode === 'signup') {
+          const rawPseudo = usernameInput.value.trim();
+          const baseName = rawPseudo || email.split('@')[0];
+          const safeUsername = baseName.toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(Math.random() * 10000);
+          
+          await registerUser({
+            email,
+            password,
+            passwordConfirm: confirmPasswordInput.value,
+            pseudo: rawPseudo || baseName,
+            username: safeUsername
+          });
+
+          // Connexion automatique immédiate après inscription
+          authData = await login(email, password);
+          showMessage('Compte créé avec succès ! Redirection...', 'success');
+        } else {
+          // Connexion classique
+          authData = await login(email, password);
+          showMessage('Connexion réussie ! Redirection...', 'success');
+        }
+
+        // 🌟 DOUBLE SAUVEGARDE MAGIQUE POUR TON PROFIL :
+        if (authData) {
+          localStorage.setItem('pb_auth', JSON.stringify({
+            token: authData.token,
+            record: authData.record,
+            user: authData.record
+          }));
+        }
+
+        setTimeout(() => {
+          window.location.href = '/profil';
+        }, 600);
+
+      } catch (error: any) {
+        showMessage(error.message || 'Email ou mot de passe invalide.');
+        submitButton.disabled = false;
+        submitButton.textContent = currentMode === 'login' ? 'Se connecter' : 'Créer un compte';
+      }
+    });
+
+    if (isAuthenticated() || localStorage.getItem('pb_auth')) {
+      window.location.href = '/profil';
+    } else {
+      setMode('login');
+    }
+  </script>
+</Layout>
