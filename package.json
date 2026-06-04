@@ -1,5 +1,5 @@
 {
-  "name": "",
+  "name": "projet-be-drippy",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -9,6 +9,11 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.17.3"
+    "@astrojs/netlify": "^6.6.5",
+    "@google/generative-ai": "^0.24.1",
+    "@tailwindcss/vite": "^4.2.2",
+    "astro": "^5.17.3",
+    "pocketbase": "^0.27.0",
+    "tailwindcss": "^4.2.2"
   }
 }
