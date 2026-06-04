@@ -1,0 +1,853 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CTAButton from "../components/CTAButton.astro";
+import mascotteImg from "../assets/img/mascotte1.avif";
+import checkIcon from "../assets/icon/check.svg";
+import mascotteIcon from "../assets/icon/mascotte.svg";
+import mascotteOnIcon from "../assets/icon/mascotte-on.svg";
+
+// TODO: remplacer par un fetch PocketBase une fois connecté
+// ex: const mots = await pb.collection('mots').getFullList()
+// ex: const participants = await pb.collection('participants').getFullList(...)
+const DUREE = 60;
+const mots = [
+    {
+        id: "bonjour",
+        image: null,
+        reponses: ["Bonjour", "Au revoir", "À Demain", "À plus tard"],
+        bonne_reponse: "Bonjour",
+    },
+    {
+        id: "merci",
+        image: null,
+        reponses: ["Merci", "Bonjour", "Pardon", "S'il vous plaît"],
+        bonne_reponse: "Merci",
+    },
+];
+const participants = [
+    { id: "p1", done: true },
+    { id: "p2", done: true },
+    { id: "p3", done: true },
+    { id: "p4", done: false },
+];
+---
+
+<Layout title="Battle — Gestons!">
+    <section class="px-5 pt-8 pb-32 flex flex-col gap-8">
+        <h1
+            class="font-gill font-black text-6xl text-(--green) text-center leading-tight"
+        >
+            Battle
+        </h1>
+
+        <div class="flex flex-col gap-3">
+            <div>
+                <h2 class="font-sugo text-2xl text-(--light-green)">
+                    Les règles de la Battle :
+                </h2>
+                <p class="font-sugo text-base text-(--pink)">
+                    Affrontez vos adversaires dans un duel de rapidité et de
+                    précision !
+                </p>
+            </div>
+            <p class="font-lato text-sm leading-relaxed ml-6">
+                Le principe est simple : une image ou une vidéo de signe LSF
+                apparaît au centre de l'écran, accompagnée de quatre
+                propositions de mots. Pour l'emporter, vous devez identifier et
+                sélectionner le mot correspondant le plus vite possible.
+            </p>
+            <p class="font-lato text-sm leading-relaxed ml-6">
+                Chaque seconde compte : plus votre réponse est immédiate, plus
+                vous engrangez de points pour distancer vos rivaux.
+            </p>
+            <p class="font-lato text-sm leading-relaxed ml-6">
+                Restez concentré, car la moindre erreur peut donner l'avantage à
+                votre adversaire. Prêt pour le face-à-face ? Que le meilleur
+                signeur gagne !
+            </p>
+        </div>
+
+        <div class="flex flex-col gap-3 items-center">
+            <div class="flex flex-row gap-4 flex-wrap">
+                <div class="flex flex-col items-start gap-2">
+                    <button
+                        id="btn-start"
+                        class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 font-sugo font-bold text-xl transition-all border-2 border-white text-white bg-(--light-green) hover:opacity-85 shadow-[0_0_18px_4px_var(--light-green)]"
+                    >
+                        C'est parti !
+                    </button>
+                    <p class="font-lato text-xs text-(--green) ml-1">
+                        Partie aléatoire
+                    </p>
+                </div>
+                <div class="flex flex-col items-start gap-2">
+                    <button
+                        id="btn-host-private"
+                        class="inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 font-sugo font-bold text-xl transition-all border-2 border-(--green) text-(--green) hover:bg-(--green) hover:text-white"
+                    >
+                        Inviter un ami
+                    </button>
+                    <p class="font-lato text-xs text-(--green) ml-1">
+                        Partie privée
+                    </p>
+                </div>
+                <div class="flex flex-col items-start gap-2">
+                    <CTAButton
+                        href="/training"
+                        label="S'entraîner en solo"
+                        variant="white"
+                    />
+                </div>
+            </div>
+
+            <hr class="border-(--light-green) w-full mt-2" />
+
+            <div class="flex flex-col items-center gap-3 w-full">
+                <p class="font-gill font-black text-xl text-(--green)">
+                    Rejoindre un ami
+                </p>
+                <p class="font-lato text-xs text-gray-500 text-center">
+                    Entrez le code partagé par votre ami pour rejoindre sa
+                    partie.
+                </p>
+                <div class="flex flex-col gap-2 w-full max-w-xs">
+                    <input
+                        id="code-input"
+                        type="number"
+                        placeholder="Code à 6 chiffres"
+                        class="w-full rounded-2xl border-2 border-(--light-green) px-4 py-2.5 font-gill font-black text-2xl text-center text-(--green) tracking-widest focus:outline-none focus:border-(--green)"
+                    />
+                    <button
+                        id="btn-join-code"
+                        class="w-full rounded-2xl px-4 py-2.5 font-sugo font-bold text-lg bg-(--green) text-white hover:opacity-85 transition-all"
+                    >
+                        Rejoindre
+                    </button>
+                </div>
+                <p
+                    id="code-error"
+                    class="hidden font-lato text-sm text-(--pink) font-bold"
+                >
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div
+        id="battle-lightbox"
+        class="fixed inset-0 z-50 bg-white flex flex-col opacity-0 pointer-events-none transition-opacity duration-300"
+        aria-modal="true"
+        role="dialog"
+        aria-label="Jeu Battle"
+    >
+        <div class="flex items-center justify-between px-5 pt-5 pb-2 shrink-0">
+            <h2 class="font-gill font-black text-3xl text-(--green) uppercase">
+                BATTLE
+            </h2>
+            <button
+                id="btn-close"
+                aria-label="Quitter la battle"
+                class="border-2 border-(--light-green) text-(--green) font-lato text-sm rounded-xl px-4 py-2 hover:bg-(--light-green) hover:text-white transition-all"
+            >
+                ✕ Quitter
+            </button>
+        </div>
+
+        <div
+            class="flex flex-col gap-4 px-5 pb-6 overflow-y-auto flex-1 select-none"
+        >
+            <div class="flex justify-center">
+                <div
+                    id="timer-display"
+                    class="bg-(--light-green) text-white font-gill font-black text-5xl rounded-2xl px-10 py-4 tabular-nums tracking-wider transition-colors"
+                >
+                    1:00
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="flex items-center -space-x-2">
+                    {
+                        participants.map((p) => (
+                            <div
+                                class="w-10 h-10 rounded-full border-2 border-white flex items-center justify-center shrink-0"
+                                style={
+                                    p.done
+                                        ? "background-color: var(--light-green)"
+                                        : "background-color: var(--pink)"
+                                }
+                            >
+                                {p.done ? (
+                                    <img
+                                        src={checkIcon.src}
+                                        alt=""
+                                        class="w-5 h-5"
+                                        aria-hidden="true"
+                                    />
+                                ) : (
+                                    <img
+                                        src={mascotteIcon.src}
+                                        alt=""
+                                        class="w-6 h-6"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                            </div>
+                        ))
+                    }
+                </div>
+                <span
+                    class="font-gill font-black text-sm text-(--green) uppercase leading-tight"
+                >
+                    Suivis des autres<br />participants
+                </span>
+            </div>
+
+            <div
+                id="card"
+                class="w-full bg-(--light-green) rounded-3xl flex items-center justify-center overflow-hidden transition-transform duration-200"
+                style="min-height: 220px;"
+            >
+                <img
+                    id="card-image"
+                    src={mascotteImg.src}
+                    alt="Signe LSF"
+                    loading="lazy"
+                    class="h-52 w-auto object-contain"
+                />
+            </div>
+
+            <div id="answers-grid" class="grid grid-cols-2 gap-3"></div>
+
+            <div
+                id="feedback"
+                class="hidden text-center font-gill font-black text-2xl py-3 rounded-full"
+            >
+            </div>
+
+            <div
+                id="end-screen"
+                class="hidden flex-col items-center gap-6 py-8"
+            >
+                <p
+                    id="end-title"
+                    class="font-gill font-black text-4xl text-(--green) text-center"
+                >
+                </p>
+                <p
+                    id="score-display"
+                    class="font-lato text-xl font-bold text-(--light-green)"
+                >
+                </p>
+                <button
+                    id="btn-restart"
+                    class="bg-(--green) text-white font-sugo font-bold text-xl rounded-full px-8 py-3 hover:opacity-85 transition-all"
+                >
+                    Rejouer
+                </button>
+                <a
+                    href="/classement"
+                    class="bg-(--light-green) text-white font-sugo font-bold text-xl rounded-full px-8 py-3 hover:opacity-85 transition-all shadow-[0_0_18px_4px_var(--light-green)]"
+                >
+                    Voir le classement
+                </a>
+                <button
+                    id="btn-close-end"
+                    class="border-2 border-(--light-green) text-(--green) font-lato text-sm rounded-xl px-6 py-2 hover:bg-(--light-green) hover:text-white transition-all"
+                >
+                    Quitter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salle d'attente -->
+    <div
+        id="waiting-lightbox"
+        class="fixed inset-0 z-50 bg-white flex flex-col opacity-0 pointer-events-none transition-opacity duration-300"
+        aria-modal="true"
+        role="dialog"
+        aria-label="Salle d'attente"
+    >
+        <div class="flex items-center justify-between px-5 pt-5 pb-2 shrink-0">
+            <h2 class="font-gill font-black text-3xl text-(--green) uppercase">
+                BATTLE
+            </h2>
+            <button
+                id="btn-cancel-wait"
+                aria-label="Annuler la recherche"
+                class="border-2 border-(--pink) text-(--green) font-lato text-sm rounded-xl px-4 py-2 hover:bg-(--pink) hover:text-white transition-all"
+            >
+                ✕ Annuler
+            </button>
+        </div>
+
+        <div
+            class="flex flex-col items-center gap-6 px-5 py-8 flex-1 justify-center"
+        >
+            <img
+                src={mascotteImg.src}
+                alt="Mascotte en attente"
+                loading="lazy"
+                class="w-32 h-32 object-contain animate-bounce"
+            />
+
+            <div class="text-center flex flex-col gap-1">
+                <p
+                    id="waiting-title"
+                    class="font-gill font-black text-2xl text-(--green)"
+                >
+                    Recherche d'une partie…
+                </p>
+                <p
+                    id="waiting-count"
+                    class="font-lato text-base text-(--light-green)"
+                >
+                    0 / 2 joueurs connectés
+                </p>
+                <div
+                    id="salon-code-block"
+                    class="hidden flex-col items-center gap-1 mt-2"
+                >
+                    <p class="font-lato text-xs text-gray-400">
+                        Code à partager à votre ami :
+                    </p>
+                    <p
+                        id="salon-code"
+                        class="font-gill font-black text-5xl text-(--green) tracking-widest"
+                    >
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-row gap-3 items-center">
+                <div
+                    id="slot-user1"
+                    class="w-12 h-12 rounded-full border-2 border-gray-200 bg-gray-100 flex items-center justify-center transition-all"
+                >
+                    <img
+                        src={mascotteIcon.src}
+                        alt=""
+                        class="w-6 h-6 opacity-30"
+                        aria-hidden="true"
+                    />
+                </div>
+                <div
+                    id="slot-user2"
+                    class="w-12 h-12 rounded-full border-2 border-gray-200 bg-gray-100 flex items-center justify-center transition-all"
+                >
+                    <img
+                        src={mascotteIcon.src}
+                        alt=""
+                        class="w-6 h-6 opacity-30"
+                        aria-hidden="true"
+                    />
+                </div>
+            </div>
+
+            <p
+                id="waiting-status"
+                class="font-lato text-sm text-gray-400 text-center"
+            >
+                En attente d'autres joueurs…
+            </p>
+
+            <div class="flex gap-1.5">
+                <span
+                    class="w-2.5 h-2.5 rounded-full bg-(--light-green) animate-bounce"
+                    style="animation-delay: 0ms"></span>
+                <span
+                    class="w-2.5 h-2.5 rounded-full bg-(--light-green) animate-bounce"
+                    style="animation-delay: 150ms"></span>
+                <span
+                    class="w-2.5 h-2.5 rounded-full bg-(--light-green) animate-bounce"
+                    style="animation-delay: 300ms"></span>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<script>
+    import PocketBase from "pocketbase";
+    import type { RecordModel } from "pocketbase";
+
+    const pb = new PocketBase("https://gestons.girardin-tarby.fr");
+
+    if (!pb.authStore.isValid) {
+        location.href = "/connexion";
+    }
+
+    // --- Waiting room ---
+
+    const waitingLightbox = document.getElementById("waiting-lightbox")!;
+    const btnCancelWait = document.getElementById("btn-cancel-wait")!;
+    const waitingCount = document.getElementById("waiting-count")!;
+    const waitingStatus = document.getElementById("waiting-status")!;
+    const btnStart = document.getElementById("btn-start")!;
+
+    let currentSalonId: string | null = null;
+    let currentSlot: string | null = null;
+    let unsubscribeFn: (() => void) | null = null;
+    let isPrivate = false;
+
+    function updateWaitingUI(salon: RecordModel) {
+        const slots = ["user1", "user2"];
+        let count = 0;
+        slots.forEach((slot) => {
+            const el = document.getElementById(`slot-${slot}`)!;
+            const img = el.querySelector("img") as HTMLImageElement;
+            if (salon[slot]) {
+                count++;
+                el.style.backgroundColor = "var(--light-green)";
+                el.style.borderColor = "var(--light-green)";
+                img.style.opacity = "1";
+                img.style.filter = "brightness(0) invert(1)";
+            } else {
+                el.style.backgroundColor = "";
+                el.style.borderColor = "";
+                img.style.opacity = "0.3";
+                img.style.filter = "";
+            }
+        });
+        waitingCount.textContent = `${count} / 2 joueurs connectés`;
+    }
+
+    function openWaiting() {
+        waitingLightbox.classList.remove("opacity-0", "pointer-events-none");
+        document.body.style.overflow = "hidden";
+        document.documentElement.style.overflow = "hidden";
+    }
+
+    function closeWaiting() {
+        waitingLightbox.classList.add("opacity-0", "pointer-events-none");
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+    }
+
+    function resetWaitingSlots() {
+        ["user1", "user2"].forEach((slot) => {
+            const el = document.getElementById(`slot-${slot}`)!;
+            const img = el.querySelector("img") as HTMLImageElement;
+            el.style.backgroundColor = "";
+            el.style.borderColor = "";
+            img.style.opacity = "0.3";
+            img.style.filter = "";
+        });
+    }
+
+    async function joinBattle() {
+        isPrivate = false;
+        openWaiting();
+        document.getElementById("waiting-title")!.textContent =
+            "Recherche d'une partie\u2026";
+        waitingStatus.textContent = "En attente d'autres joueurs\u2026";
+        waitingCount.textContent = "0 / 2 joueurs connect\u00e9s";
+        document.getElementById("salon-code-block")!.classList.add("hidden");
+        resetWaitingSlots();
+
+        try {
+            let salon: any;
+            try {
+                salon = await pb
+                    .collection("battle")
+                    .getFirstListItem(
+                        `type_salon = "Disponible" && (user1 = "" || user2 = "")`,
+                    );
+            } catch {
+                waitingStatus.textContent =
+                    "Aucune partie disponible pour le moment. R\u00e9essayez.";
+                return;
+            }
+
+            const slot = !salon["user1"]
+                ? "user1"
+                : !salon["user2"]
+                  ? "user2"
+                  : null;
+
+            if (!slot) {
+                waitingStatus.textContent =
+                    "Aucune place disponible. R\u00e9essayez.";
+                return;
+            }
+
+            currentSalonId = salon.id;
+            currentSlot = slot;
+
+            const updated = await pb
+                .collection("battle")
+                .update(salon.id, { [slot]: pb.authStore.model!.id });
+
+            updateWaitingUI(updated);
+
+            // Salon already full after joining?
+            if (updated["user1"] && updated["user2"]) {
+                await pb.collection("battle").update(salon.id, {
+                    type_salon: "Indisponible",
+                    score_user1: 999,
+                    score_user2: 999,
+                });
+                closeWaiting();
+                window.location.href = `/jeux/multi/${salon.id}?slot=${slot}`;
+                return;
+            }
+
+            const unsubscribe = await pb
+                .collection("battle")
+                .subscribe(salon.id, async (e) => {
+                    const record = e.record;
+                    updateWaitingUI(record);
+                    if (
+                        record["user1"] &&
+                        record["user2"] &&
+                        record["type_salon"] !== "Indisponible"
+                    ) {
+                        await pb.collection("battle").update(salon.id, {
+                            type_salon: "Indisponible",
+                            score_user1: 999,
+                            score_user2: 999,
+                        });
+                    }
+                    if (record["type_salon"] === "Indisponible") {
+                        if (unsubscribeFn) unsubscribeFn();
+                        closeWaiting();
+                        window.location.href = `/jeux/multi/${salon.id}?slot=${slot}`;
+                    }
+                });
+            unsubscribeFn = unsubscribe;
+        } catch (err) {
+            console.error("Erreur lors de la recherche de partie :", err);
+            waitingStatus.textContent =
+                "Erreur lors de la recherche. Réessayez.";
+        }
+    }
+
+    async function hostPrivateBattle() {
+        isPrivate = true;
+        openWaiting();
+        document.getElementById("waiting-title")!.textContent =
+            "Partie priv\u00e9e";
+        waitingStatus.textContent = "En attente de votre ami\u2026";
+        waitingCount.textContent = "0 / 2 joueurs connect\u00e9s";
+        document.getElementById("salon-code-block")!.classList.add("hidden");
+        resetWaitingSlots();
+
+        try {
+            let salon: any;
+            try {
+                salon = await pb
+                    .collection("battle")
+                    .getFirstListItem(
+                        `type_salon = "Disponible" && user1 = "" && user2 = ""`,
+                    );
+            } catch {
+                waitingStatus.textContent =
+                    "Aucun salon disponible. R\u00e9essayez.";
+                isPrivate = false;
+                closeWaiting();
+                return;
+            }
+
+            currentSalonId = salon.id;
+            currentSlot = "user1";
+
+            // Passer le salon en priv\u00e9 et s'y inscrire
+            const updated = await pb.collection("battle").update(salon.id, {
+                type_salon: "Priv\u00e9",
+                user1: pb.authStore.model!.id,
+            });
+
+            // Afficher le code
+            const codeBlock = document.getElementById("salon-code-block")!;
+            const codeEl = document.getElementById("salon-code")!;
+            if (updated["code_salon"]) {
+                codeEl.textContent = String(updated["code_salon"]);
+                codeBlock.classList.remove("hidden");
+                codeBlock.classList.add("flex");
+            }
+            updateWaitingUI(updated);
+
+            const unsubscribe = await pb
+                .collection("battle")
+                .subscribe(salon.id, async (e) => {
+                    const record = e.record;
+                    updateWaitingUI(record);
+                    if (
+                        record["user1"] &&
+                        record["user2"] &&
+                        record["type_salon"] !== "Indisponible"
+                    ) {
+                        await pb.collection("battle").update(salon.id, {
+                            type_salon: "Indisponible",
+                            score_user1: 999,
+                            score_user2: 999,
+                        });
+                    }
+                    if (record["type_salon"] === "Indisponible") {
+                        if (unsubscribeFn) unsubscribeFn();
+                        closeWaiting();
+                        window.location.href = `/jeux/multi/${salon.id}?slot=user1`;
+                    }
+                });
+            unsubscribeFn = unsubscribe;
+        } catch (err) {
+            console.error("Erreur cr\u00e9ation partie priv\u00e9e :", err);
+            waitingStatus.textContent = "Erreur. R\u00e9essayez.";
+            isPrivate = false;
+        }
+    }
+
+    async function cancelBattle() {
+        if (unsubscribeFn) {
+            unsubscribeFn();
+            unsubscribeFn = null;
+        }
+        if (currentSalonId && currentSlot) {
+            try {
+                const updateData: Record<string, any> = { [currentSlot]: null };
+                if (isPrivate) {
+                    updateData["type_salon"] = "Disponible";
+                    updateData["user1"] = "";
+                    updateData["user2"] = "";
+                }
+                await pb
+                    .collection("battle")
+                    .update(currentSalonId, updateData);
+            } catch (e) {
+                console.error("Erreur annulation :", e);
+            }
+            currentSalonId = null;
+            currentSlot = null;
+            isPrivate = false;
+        }
+        closeWaiting();
+    }
+
+    btnStart.addEventListener("click", joinBattle);
+    btnCancelWait.addEventListener("click", cancelBattle);
+    document
+        .getElementById("btn-host-private")!
+        .addEventListener("click", hostPrivateBattle);
+
+    // --- Rejoindre par code ---
+    const btnJoinCode = document.getElementById("btn-join-code")!;
+    const codeInput = document.getElementById("code-input") as HTMLInputElement;
+    const codeError = document.getElementById("code-error")!;
+
+    btnJoinCode.addEventListener("click", async () => {
+        const code = parseInt(codeInput.value.trim());
+        if (!code || isNaN(code)) {
+            codeError.textContent = "Entre un code valide.";
+            codeError.classList.remove("hidden");
+            return;
+        }
+        codeError.classList.add("hidden");
+        btnJoinCode.textContent = "\u2026";
+        btnJoinCode.setAttribute("disabled", "true");
+
+        try {
+            let salon: any;
+            try {
+                salon = await pb
+                    .collection("battle")
+                    .getFirstListItem(
+                        `code_salon = ${code} && type_salon = "Priv\u00e9" && user2 = ""`,
+                    );
+            } catch {
+                codeError.textContent =
+                    "Code introuvable ou partie déjà pleine.";
+                codeError.classList.remove("hidden");
+                btnJoinCode.textContent = "Rejoindre";
+                btnJoinCode.removeAttribute("disabled");
+                return;
+            }
+
+            const slot = !salon["user1"] ? "user1" : "user2";
+            currentSalonId = salon.id;
+            currentSlot = slot;
+
+            openWaiting();
+            waitingStatus.textContent = "Connexion en cours\u2026";
+            document
+                .getElementById("salon-code-block")!
+                .classList.add("hidden");
+
+            const updated = await pb.collection("battle").update(salon.id, {
+                [slot]: pb.authStore.model!.id,
+            });
+            updateWaitingUI(updated);
+
+            if (updated["user1"] && updated["user2"]) {
+                await pb.collection("battle").update(salon.id, {
+                    type_salon: "Indisponible",
+                    score_user1: 999,
+                    score_user2: 999,
+                });
+                closeWaiting();
+                window.location.href = `/jeux/multi/${salon.id}?slot=${slot}`;
+                return;
+            }
+
+            const unsubscribe = await pb
+                .collection("battle")
+                .subscribe(salon.id, async (e) => {
+                    const record = e.record;
+                    updateWaitingUI(record);
+                    if (
+                        record["user1"] &&
+                        record["user2"] &&
+                        record["type_salon"] !== "Indisponible"
+                    ) {
+                        await pb.collection("battle").update(salon.id, {
+                            type_salon: "Indisponible",
+                            score_user1: 999,
+                            score_user2: 999,
+                        });
+                    }
+                    if (record["type_salon"] === "Indisponible") {
+                        if (unsubscribeFn) unsubscribeFn();
+                        closeWaiting();
+                        window.location.href = `/jeux/multi/${salon.id}?slot=${slot}`;
+                    }
+                });
+            unsubscribeFn = unsubscribe;
+        } catch (err) {
+            console.error("Erreur rejoindre par code :", err);
+            codeError.textContent = "Erreur de connexion. R\u00e9essayez.";
+            codeError.classList.remove("hidden");
+        }
+
+        btnJoinCode.textContent = "Rejoindre";
+        btnJoinCode.removeAttribute("disabled");
+    });
+
+    codeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") btnJoinCode.click();
+    });
+</script>
+
+<script define:vars={{ mots, DUREE }}>
+    const lightbox = document.getElementById("battle-lightbox");
+    const btnStart = document.getElementById("btn-start");
+    const btnClose = document.getElementById("btn-close");
+    const btnCloseEnd = document.getElementById("btn-close-end");
+    const btnRestart = document.getElementById("btn-restart");
+    const timerDisplay = document.getElementById("timer-display");
+    const cardImage = document.getElementById("card-image");
+    const answersGrid = document.getElementById("answers-grid");
+    const feedback = document.getElementById("feedback");
+    const endScreen = document.getElementById("end-screen");
+    const endTitle = document.getElementById("end-title");
+    const scoreDisplay = document.getElementById("score-display");
+    const card = document.getElementById("card");
+
+    let index = 0;
+    let score = 0;
+    let timeLeft = DUREE;
+    let timerInterval = null;
+    let gameOver = false;
+
+    function formatTime(s) {
+        const m = Math.floor(s / 60);
+        const sec = s % 60;
+        return `${m}:${sec.toString().padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+        timerDisplay.textContent = formatTime(timeLeft);
+        timerDisplay.style.backgroundColor = "";
+        timerDisplay.style.color = "";
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerDisplay.textContent = formatTime(timeLeft);
+            if (timeLeft <= 10) {
+                timerDisplay.style.backgroundColor = "var(--pink)";
+                timerDisplay.style.color = "var(--green)";
+            }
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showEnd(false);
+            }
+        }, 1000);
+    }
+
+    function loadCard() {
+        const mot = mots[index % mots.length];
+        // TODO: remplacer par l'URL PocketBase → cardImage.src = mot.image
+        card.classList.remove("scale-95");
+        card.style.display = "";
+        answersGrid.style.display = "";
+        feedback.classList.add("hidden");
+        feedback.textContent = "";
+        answersGrid.innerHTML = "";
+        const reponses = [...mot.reponses].sort(() => Math.random() - 0.5);
+        reponses.forEach((rep) => {
+            const btn = document.createElement("button");
+            btn.textContent = rep;
+            btn.style.backgroundColor = "var(--pink)";
+            btn.style.color = "var(--green)";
+            btn.className =
+                "font-gill font-black text-2xl rounded-full py-4 px-4 hover:opacity-85 active:scale-95 transition-all focus:outline-none";
+            btn.addEventListener("click", () => answer(rep, mot.bonne_reponse));
+            answersGrid.appendChild(btn);
+        });
+    }
+
+    function answer(choix, bonne) {
+        if (gameOver) return;
+        const correct = choix === bonne;
+        feedback.classList.remove("hidden");
+        if (correct) {
+            feedback.textContent = "✓ Bonne réponse !";
+            feedback.style.backgroundColor = "var(--light-green)";
+            feedback.style.color = "white";
+            score++;
+        } else {
+            feedback.textContent = `✗ C'était : ${bonne}`;
+            feedback.style.backgroundColor = "var(--pink)";
+            feedback.style.color = "var(--green)";
+        }
+        card.classList.add("scale-95");
+        Array.from(answersGrid.children).forEach((b) => (b.disabled = true));
+        setTimeout(() => {
+            if (!gameOver) {
+                index++;
+                loadCard();
+            }
+        }, 1000);
+    }
+
+    function showEnd(fini) {
+        gameOver = true;
+        clearInterval(timerInterval);
+        answersGrid.innerHTML = "";
+        feedback.classList.add("hidden");
+        card.style.display = "none";
+        answersGrid.style.display = "none";
+        endTitle.textContent = fini ? "Bravo, terminé !" : "Temps écoulé !";
+        scoreDisplay.textContent = `Score : ${score} / ${mots.length}`;
+        endScreen.classList.remove("hidden");
+        endScreen.classList.add("flex");
+    }
+
+    function openLightbox() {
+        index = 0;
+        score = 0;
+        timeLeft = DUREE;
+        gameOver = false;
+        endScreen.classList.add("hidden");
+        endScreen.classList.remove("flex");
+        lightbox.classList.remove("opacity-0", "pointer-events-none");
+        document.body.style.overflow = "hidden";
+        document.documentElement.style.overflow = "hidden";
+        loadCard();
+        startTimer();
+    }
+
+    function closeLightbox() {
+        clearInterval(timerInterval);
+        lightbox.classList.add("opacity-0", "pointer-events-none");
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+    }
+</script>
