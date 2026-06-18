@@ -1,210 +1,245 @@
 ---
-import astroLogo from '../assets/astro.svg';
-import background from '../assets/background.svg';
+import Button from './Button.astro';
+import heroPhone from '../assets/mode_arcade_landing_page.svg';
+import parcoursImage from '../assets/parcour_utilisateur_landing_page.svg';
+import wavesBig from '../assets/vagues_grandes.svg';
+import wavesSmall from '../assets/vagues_petites.svg';
+import logo from '../assets/logo_wendy.svg';
+
+// Import de TOUTES tes nouvelles icônes
+import iconBook from '../assets/bookopen.svg';
+import iconGamepad from '../assets/gamepad2.svg';
+import mascotte from '../assets/mascotte.svg';
+import iconCartes from '../assets/cartes1.svg';
+import iconMemory from '../assets/div.svg';
+import iconVraiFaux from '../assets/vraifaux1.svg';
+import iconCamera from '../assets/camera.svg';
+import iconWifiOff from '../assets/wifioff.svg';
 ---
 
-<div id="container">
-	<img id="background" src={background.src} alt="" fetchpriority="high" />
-	<main>
-		<section id="hero">
-			<a href="https://astro.build"
-				><img src={astroLogo.src} width="115" height="48" alt="Astro Homepage" /></a
-			>
-			<h1>
-				To get started, open the <code><pre>src/pages</pre></code> directory in your project.
-			</h1>
-			<section id="links">
-				<a class="button" href="https://docs.astro.build">Read our docs</a>
-				<a href="https://astro.build/chat"
-					>Join our Discord <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 127.14 96.36"
-						><path
-							fill="currentColor"
-							d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"
-						></path></svg
-					>
-				</a>
-			</section>
-		</section>
-	</main>
+<main class="min-h-screen bg-white text-slate-950 font-sans overflow-x-hidden">
+  
+  <!-- En-tête : Logo et Bouton -->
+  <nav class="relative z-50 w-full bg-white flex items-center justify-between py-6 px-6 md:px-12 max-w-[1440px] mx-auto">
+    <img src={logo.src} alt="Wenddy Logo" class="h-12 md:h-16 w-auto" />
+    <Button 
+      href="#play" 
+      variant="secondary" 
+      class="bg-black text-white rounded-full px-8 py-3 md:py-4 text-sm md:text-xl font-bold hover:bg-slate-800 transition whitespace-nowrap"
+    >
+      Commencer à jouer !
+    </Button>
+  </nav>
 
-	<a href="https://astro.build/blog/astro-5/" id="news" class="box">
-		<svg width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg"
-			><path
-				d="M24.667 12c1.333 1.414 2 3.192 2 5.334 0 4.62-4.934 5.7-7.334 12C18.444 28.567 18 27.456 18 26c0-4.642 6.667-7.053 6.667-14Zm-5.334-5.333c1.6 1.65 2.4 3.43 2.4 5.333 0 6.602-8.06 7.59-6.4 17.334C13.111 27.787 12 25.564 12 22.666c0-4.434 7.333-8 7.333-16Zm-6-5.333C15.111 3.555 16 5.556 16 7.333c0 8.333-11.333 10.962-5.333 22-3.488-.774-6-4-6-8 0-8.667 8.666-10 8.666-20Z"
-				fill="#111827"></path></svg
-		>
-		<h2>What's New in Astro 5.0?</h2>
-		<p>
-			From content layers to server islands, click to learn more about the new features and
-			improvements in Astro 5.0
-		</p>
-	</a>
-</div>
+  <!-- Hero Section -->
+  <section class="relative bg-[#FF6200] overflow-hidden w-full flex items-center min-h-[600px] md:h-[750px]">
+    <img src={wavesBig.src} alt="" class="absolute right-0 top-0 h-full w-auto object-cover object-left pointer-events-none hidden md:block" />
 
-<style>
-	#background {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		z-index: -1;
-		filter: blur(100px);
-	}
+    <div class="relative z-10 w-full max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center h-full">
+      <div class="w-full md:w-[60%] pt-12 pb-8 md:py-0">
+        <h1 class="text-4xl md:text-5xl lg:text-[64px] leading-[1.1] font-black text-white mb-6 font-cal-sans">
+          Apprendre la langue des<br class="hidden lg:block"/> signes différemment !
+        </h1>
+        <p class="text-lg md:text-2xl text-white font-medium leading-relaxed max-w-xl font-alexandria">
+          Mini-jeux, défis multijoueurs et progression fun pour maîtriser la langue des signes française
+        </p>
+      </div>
 
-	#container {
-		font-family: Inter, Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif;
-		height: 100%;
-	}
+      <div class="w-full md:w-[40%] h-[400px] md:h-full relative mt-8 md:mt-0 flex justify-center md:block">
+        <img src={parcoursImage.src} alt="Parcours" class="absolute z-10 w-[160px] md:w-[240px] drop-shadow-2xl transform -rotate-[7deg] right-[45%] md:right-[55%] top-[10%] md:top-[25%]" />
+        <img src={heroPhone.src} alt="Mode arcade" class="absolute z-20 w-[150px] md:w-[220px] drop-shadow-2xl transform rotate-[12deg] right-[15%] md:right-[15%] top-[25%] md:top-[40%]" />
+      </div>
+    </div>
+  </section>
 
-	main {
-		height: 100%;
-		display: flex;
-		justify-content: center;
-	}
+  <!-- Section: Cartes de Mode (Même hauteur garantie avec tes icônes) -->
+  <section class="max-w-6xl mx-auto px-6 py-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-stretch">
+      
+      <!-- Carte Mode Entraînement -->
+      <div class="h-full flex flex-col bg-[#FF6200] text-white p-8 md:p-12 rounded-[2rem] shadow-xl transform hover:-translate-y-2 transition duration-300">
+        <!-- Boîte noire avec l'icône Livre -->
+        <div class="mb-6 md:mb-8 inline-flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-3xl bg-black shadow-md">
+          <img src={iconBook.src} alt="Livre" class="w-8 h-8 md:w-10 md:h-10 object-contain" />
+        </div>
+        
+        <h2 class="text-2xl font-bold mb-4 font-cal-sans">Mode Entraînement</h2>
+        <p class="mb-8 font-medium font-alexandria text-lg">Un parcours pédagogique par paliers thématiques</p>
+        
+        <ul class="mt-auto space-y-3 text-sm opacity-90 list-disc list-inside font-alexandria">
+          <li>Mini-jeux éducatifs (Memory, Cards, QCM)</li>
+          <li>Système de vies et streak</li>
+          <li>Mode hors ligne disponible</li>
+        </ul>
+      </div>
 
-	#hero {
-		display: flex;
-		align-items: start;
-		flex-direction: column;
-		justify-content: center;
-		padding: 16px;
-	}
+      <!-- Carte Mode Arcade -->
+      <div class="h-full flex flex-col bg-[#FF6200] text-white p-8 md:p-12 rounded-[2rem] shadow-xl transform hover:-translate-y-2 transition duration-300">
+        <!-- Boîte noire avec l'icône Manette -->
+        <div class="mb-6 md:mb-8 inline-flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-3xl bg-black shadow-md">
+          <img src={iconGamepad.src} alt="Manette" class="w-8 h-8 md:w-10 md:h-10 object-contain" />
+        </div>
+        
+        <h2 class="text-2xl font-bold mb-4 font-cal-sans">Mode Arcade</h2>
+        <p class="mb-8 font-medium font-alexandria text-lg">Action et compétition !<br/>Joue en solo ou en multijoueur.</p>
+        
+        <ul class="mt-auto space-y-3 text-sm opacity-90 list-disc list-inside font-alexandria">
+          <li>Mini-jeux dynamiques et compétitifs</li>
+          <li>Mode Battle multijoueur en temps réel</li>
+          <li>Classements et scores</li>
+          <li>Éliminations progressives</li>
+        </ul>
+      </div>
 
-	h1 {
-		font-size: 22px;
-		margin-top: 0.25em;
-	}
+    </div>
+  </section>
 
-	#links {
-		display: flex;
-		gap: 16px;
-	}
+  <!-- Diviseur Raton Laveur -->
+  <div class="flex items-center justify-center gap-4 md:gap-8 my-8 px-6">
+    <img src={mascotte.src} alt="Mascotte Wenddy" class="w-16 h-16 md:w-20 md:h-20 transform -scale-x-100 object-contain" />
+    <div class="bg-black text-white font-bold py-4 px-8 md:px-16 rounded-full text-xl md:text-3xl text-center shadow-lg font-cal-sans whitespace-nowrap">
+      3 mini-jeux variés
+    </div>
+    <img src={mascotte.src} alt="Mascotte Wenddy" class="w-16 h-16 md:w-20 md:h-20 object-contain" />
+  </div>
 
-	#links a {
-		display: flex;
-		align-items: center;
-		padding: 10px 12px;
-		color: #111827;
-		text-decoration: none;
-		transition: color 0.2s;
-	}
+  <!-- Section: Les 3 Mini-Jeux -->
+  <section id="play" class="max-w-5xl mx-auto px-6 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
+      
+      <div class="bg-[#FF6200] text-white p-8 rounded-[1.5rem] flex flex-col items-center justify-center text-center shadow-md transform hover:scale-105 transition min-h-[200px]">
+        <img src={iconCartes.src} alt="Cards" class="h-20 w-20 mx-auto mb-4 object-contain" />
+        <h3 class="font-bold mb-2 text-xl font-cal-sans">Cards</h3>
+        <p class="text-xs font-medium font-alexandria">Associe les bonnes cartes</p>
+      </div>
 
-	#links a:hover {
-		color: rgb(78, 80, 86);
-	}
+      <div class="bg-[#FF6200] text-white p-8 rounded-[1.5rem] flex flex-col items-center justify-center text-center shadow-md transform hover:scale-105 transition min-h-[200px]">
+        <!-- Le 'transform scale-150' zoome l'image pour compenser le vide autour du cerveau -->
+        <img src={iconMemory.src} alt="Memory" class="h-20 w-20 mx-auto mb-4 object-contain transform scale-150" />
+        <h3 class="font-bold mb-2 text-xl font-cal-sans">Memory</h3>
+        <p class="text-xs font-medium font-alexandria">Associe mots et signes</p>
+      </div>
 
-	#links a svg {
-		height: 1em;
-		margin-left: 8px;
-	}
+      <div class="bg-[#FF6200] text-white p-8 rounded-[1.5rem] flex flex-col items-center justify-center text-center shadow-md transform hover:scale-105 transition min-h-[200px]">
+        <img src={iconVraiFaux.src} alt="Vrai/Faux" class="h-20 w-20 mx-auto mb-4 object-contain" />
+        <h3 class="font-bold mb-2 text-xl font-cal-sans">Vrai/Faux</h3>
+        <p class="text-xs font-medium font-alexandria">Réponds rapidement</p>
+      </div>
 
-	#links a.button {
-		color: white;
-		background: linear-gradient(83.21deg, #3245ff 0%, #bc52ee 100%);
-		box-shadow:
-			inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-			inset 0 -2px 0 rgba(0, 0, 0, 0.24);
-		border-radius: 10px;
-	}
+    </div>
+  </section>
+  <!-- Section: Fonctionnalités Uniques -->
+  <section id="features" class="py-16 md:py-24 overflow-hidden relative">
+    <div class="max-w-7xl mx-auto px-6 mb-12">
+      <h2 class="text-4xl md:text-5xl lg:text-[64px] font-black text-center font-cal-sans text-slate-950">Fonctionnalités uniques</h2>
+    </div>
+    
+    <div class="relative w-full">
+      <div class="bg-[#FF6200] py-24 px-6 relative overflow-hidden rounded-[3rem] md:rounded-[6rem] mx-4 md:mx-12" style="min-height: 500px;">
+        
+        <img src={wavesSmall.src} alt="" class="pointer-events-none absolute left-[-100px] bottom-[-50px] opacity-40 transform scale-x-[-1] scale-y-[-1] w-[500px]" />
+        <img src={wavesSmall.src} alt="" class="pointer-events-none absolute right-0 top-0 opacity-40 w-[400px]" />
 
-	#links a.button:hover {
-		color: rgb(230, 230, 230);
-		box-shadow: none;
-	}
+        <div class="absolute inset-0 flex flex-col md:flex-row items-center justify-center gap-12 md:gap-24 px-6 z-10">
+          
+          <!-- Rond 1: Miroir -->
+          <div class="bg-white text-black p-8 rounded-full w-64 h-64 md:w-[320px] md:h-[320px] flex flex-col items-center justify-center text-center shadow-2xl transform hover:scale-105 transition">
+            <div class="mb-4">
+              <!-- Icône Appareil Photo / Miroir -->
+              <img src={iconCamera.src} alt="Miroir" class="w-12 h-12 md:w-16 md:h-16 object-contain" />
+            </div>
+            <h3 class="font-bold text-lg md:text-xl mb-3 font-cal-sans">Miroir Interactif</h3>
+            <p class="text-xs md:text-sm text-gray-800 px-6 font-alexandria font-medium leading-relaxed">
+              Compare tes gestes avec le modèle en temps réel via ta caméra
+            </p>
+          </div>
 
-	pre {
-		font-family:
-			ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono',
-			monospace;
-		font-weight: normal;
-		background: linear-gradient(14deg, #d83333 0%, #f041ff 100%);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-clip: text;
-		margin: 0;
-	}
+          <!-- Rond 2: Hors Ligne -->
+          <div class="bg-white text-black p-8 rounded-full w-64 h-64 md:w-[320px] md:h-[320px] flex flex-col items-center justify-center text-center shadow-2xl transform hover:scale-105 transition">
+            <div class="mb-4">
+              <!-- Icône Nuage / Wifi Off -->
+              <img src={iconWifiOff.src} alt="Hors Ligne" class="w-12 h-12 md:w-16 md:h-16 object-contain" />
+            </div>
+            <h3 class="font-bold text-lg md:text-xl mb-3 font-cal-sans">Mode Hors Ligne</h3>
+            <p class="text-xs md:text-sm text-gray-800 px-6 font-alexandria font-medium leading-relaxed">
+              Télécharge des packs de leçons pour apprendre partout facilement
+            </p>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </section>
 
-	h2 {
-		margin: 0 0 1em;
-		font-weight: normal;
-		color: #111827;
-		font-size: 20px;
-	}
+  <!-- CTA Section Footer -->
+  <section class="max-w-7xl mx-auto px-6 py-16 mb-12">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12">
+      <div class="flex-1 text-center md:text-left">
+        <img src={logo.src} alt="Wenddy Logo" class="h-12 md:h-16 w-auto mb-6 mx-auto md:mx-0" />
+        <h2 class="text-4xl md:text-5xl lg:text-[64px] font-black text-slate-950 font-cal-sans leading-tight">Prêt à maîtriser la LSF ?</h2>
+      </div>
+      
+      <div class="flex-1 w-full">
+        <!-- Conteneur du formulaire -->
+        <div class="bg-slate-950 rounded-[28px] px-8 py-10 shadow-2xl transition-all duration-500" id="newsletter-container">
+          
+          <p id="newsletter-text" class="text-white text-base md:text-lg mb-6 font-medium font-alexandria text-center md:text-left">
+            Rejoins la communauté Wenddy et commence ton aventure dès aujourd'hui !
+          </p>
+          
+          <!-- Le Formulaire -->
+          <form id="newsletter-form" class="flex flex-col sm:flex-row gap-4">
+            <input 
+              type="email" 
+              id="newsletter-email"
+              required
+              placeholder="Ton email" 
+              class="flex-1 rounded-full border-none bg-white px-6 py-4 text-slate-950 placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-[#FF6200] font-alexandria" 
+            />
+            <Button type="submit" class="bg-[#FF6200] hover:bg-orange-600 text-white rounded-full px-8 py-4 font-bold transition transform hover:scale-105 shadow-md border-none whitespace-nowrap">
+              Commencer
+            </Button>
+          </form>
 
-	p {
-		color: #4b5563;
-		font-size: 16px;
-		line-height: 24px;
-		letter-spacing: -0.006em;
-		margin: 0;
-	}
+          <!-- Le Message de succès (Caché par défaut) -->
+          <div id="newsletter-success" class="hidden text-center md:text-left">
+            <div class="text-[#FF6200] text-4xl mb-2">✅</div>
+            <h3 class="text-xl font-bold text-white font-cal-sans">Inscription validée !</h3>
+            <p class="text-white/80 font-alexandria mt-2">Merci de nous avoir rejoints. Prépare-toi à découvrir la LSF différemment !</p>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </section>
 
-	code {
-		display: inline-block;
-		background:
-			linear-gradient(66.77deg, #f3cddd 0%, #f5cee7 100%) padding-box,
-			linear-gradient(155deg, #d83333 0%, #f041ff 18%, #f5cee7 45%) border-box;
-		border-radius: 8px;
-		border: 1px solid transparent;
-		padding: 6px 8px;
-	}
+</main>
+<script>
+  // On attend que la page soit bien chargée
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('newsletter-form');
+    const emailInput = document.getElementById('newsletter-email');
+    const successMsg = document.getElementById('newsletter-success');
+    const textMsg = document.getElementById('newsletter-text');
 
-	.box {
-		padding: 16px;
-		background: rgba(255, 255, 255, 1);
-		border-radius: 16px;
-		border: 1px solid white;
-	}
-
-	#news {
-		position: absolute;
-		bottom: 16px;
-		right: 16px;
-		max-width: 300px;
-		text-decoration: none;
-		transition: background 0.2s;
-		backdrop-filter: blur(50px);
-	}
-
-	#news:hover {
-		background: rgba(255, 255, 255, 0.55);
-	}
-
-	@media screen and (max-height: 368px) {
-		#news {
-			display: none;
-		}
-	}
-
-	@media screen and (max-width: 768px) {
-		#container {
-			display: flex;
-			flex-direction: column;
-		}
-
-		#hero {
-			display: block;
-			padding-top: 10%;
-		}
-
-		#links {
-			flex-wrap: wrap;
-		}
-
-		#links a.button {
-			padding: 14px 18px;
-		}
-
-		#news {
-			right: 16px;
-			left: 16px;
-			bottom: 2.5rem;
-			max-width: 100%;
-		}
-
-		h1 {
-			line-height: 1.5;
-		}
-	}
-</style>
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        // Empêche la page de se rafraîchir
+        e.preventDefault();
+        
+        // Vérifie qu'il y a bien quelque chose dans l'input
+        if (emailInput && (emailInput as HTMLInputElement).value) {
+          // Animation fictive : on cache le formulaire et on affiche le succès
+          form.style.display = 'none';
+          if (textMsg) textMsg.style.display = 'none';
+          
+          if (successMsg) {
+            successMsg.classList.remove('hidden');
+            // Optionnel : petite animation d'apparition
+            successMsg.classList.add('animate-fade-in'); 
+          }
+        }
+      });
+    }
+  });
+</script>
