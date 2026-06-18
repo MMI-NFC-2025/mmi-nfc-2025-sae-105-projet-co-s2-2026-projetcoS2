@@ -1,0 +1,235 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero.astro";
+---
+
+<Layout title="inscription" noAuth="true" hideFooter="true">
+    <Hero hideImage="true" />
+    <h2>Bienvenue !</h2>
+
+    <div
+        class="flex flex-col items-center justify-center px-4 py-8 w-full max-w-md space-y-5"
+    >
+        <div class="relative border-bleu border bg-white rounded-lg pl-4 pt-2">
+            <label class="block mb-2"> Nom d'utilisateur </label>
+            <input
+                id="register-username"
+                type="text"
+                placeholder="johndoe"
+                class="block w-full px-4 pb-3 focus:outline-none text-sm font-light"
+            />
+        </div>
+
+        <div class="relative border-bleu border bg-white rounded-lg pl-4 pt-2">
+            <label class="block mb-2">Email</label>
+            <input
+                id="register-email"
+                type="email"
+                placeholder="vous@exemple.com"
+                class="block w-full px-4 pb-3 focus:outline-none text-sm font-light"
+            />
+        </div>
+        <div class="relative border-bleu border bg-white rounded-lg pl-4 pt-2">
+            <label class="block mb-2">Mot de passe</label>
+            <div class="relative">
+                <input
+                    id="register-password"
+                    type="password"
+                    placeholder="8 caractères minimum"
+                    oninput="checkStrength(this.value); checkMatch()"
+                    class="block w-full px-4 pb-3 focus:outline-none text-sm font-light"
+                />
+                <button
+                    type="button"
+                    onclick="togglePassword('register-password', this)"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 text-bleu text-xs"
+                    >voir</button
+                >
+            </div>
+        </div>
+        <div class="relative border-bleu border bg-white rounded-lg pl-4 pt-2">
+            <label class="block mb-2">Confirmer le mot de passe</label>
+            <div class="relative">
+                <input
+                    id="register-password-confirm"
+                    type="password"
+                    placeholder="••••••••"
+                    oninput="checkMatch()"
+                    class="block w-full px-4 pb-3 focus:outline-none text-sm font-light"
+                />
+                <button
+                    type="button"
+                    onclick="togglePassword('register-password-confirm', this)"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 text-bleu text-xs"
+                    >voir</button
+                >
+            </div>
+            <p id="match-label" class="text-xs h-3"></p>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <input
+                    id="pc-cgu"
+                    name="pc-cgu"
+                    type="checkbox"
+                    class="h-4 w-4 my-5 accent-bleu focus:ring-bleu border-bleu rounded"
+                />
+                <label for="remember-me" class="ml-2 block text-bleu text-sm">
+                    J'accepte la <a href="/politiqConf" class="underline"
+                        >politique de confidentialité</a
+                    > et les <a href="/cgu" class="underline"
+                        >conditions générales d'utilisation</a
+                    >
+                </label>
+            </div>
+        </div>
+
+        <div id="register-error" class="hidden text-red-400 text-sm px-1"></div>
+        <div id="register-success" class="hidden text-emerald-400 text-sm px-1">
+        </div>
+
+        <button
+            type="submit"
+            class="group relative w-full flex justify-center py-3 px-4 border border-transparent rounded-lg text-beige bg-bleu text-xl"
+        >
+            S'inscrire
+        </button>
+    </div>
+
+    <p class="text-center mt-3 font-light">
+        Déjà un compte ?
+        <a href="/login" class="font-normal underline"> Se connecter </a>
+    </p>
+
+    <p class="text-center text-bleu text-xs mt-6 tracking-wide">
+        Session active jusqu'à la fermeture du navigateur
+    </p>
+</Layout>
+
+<script type="module">
+    import { registerUser } from "/src/js/backend.js";
+    import { saveSession, isLoggedIn } from "/src/js/auth.js";
+
+    if (isLoggedIn()) window.location.href = "/";
+
+    // ── Toggle password ──────────────────────────────────────
+    window.togglePassword = (inputId, btn) => {
+        const input = document.getElementById(inputId);
+        const isText = input.type === "text";
+        input.type = isText ? "password" : "text";
+        btn.textContent = isText ? "voir" : "cacher";
+    };
+
+    // ── Force du mot de passe ────────────────────────────────
+    window.checkStrength = (pwd) => {
+        let score = 0;
+        if (pwd.length >= 8) score++;
+        if (pwd.length >= 12) score++;
+        if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+        if (/[0-9]/.test(pwd) || /[^A-Za-z0-9]/.test(pwd)) score++;
+
+        const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e"];
+        const labels = ["Trop faible", "Faible", "Moyen", "Fort"];
+
+        for (let i = 1; i <= 4; i++) {
+            const bar = document.getElementById(`bar-${i}`);
+            bar.style.backgroundColor =
+                i <= score && pwd.length > 0 ? colors[score - 1] : "#2a2820";
+        }
+
+        const label = document.getElementById("strength-label");
+        label.textContent = pwd.length > 0 ? (labels[score - 1] ?? "") : "";
+        label.style.color = pwd.length > 0 ? colors[score - 1] : "#3d3a30";
+    };
+
+    // ── Correspondance des mots de passe ─────────────────────
+    window.checkMatch = () => {
+        const pwd = document.getElementById("register-password").value;
+        const confirm = document.getElementById(
+            "register-password-confirm",
+        ).value;
+        const label = document.getElementById("match-label");
+
+        if (!confirm) {
+            label.textContent = "";
+            return;
+        }
+
+        if (pwd === confirm) {
+            label.textContent = "✓ Les mots de passe correspondent";
+            label.style.color = "#22c55e";
+        } else {
+            label.textContent = "✗ Les mots de passe ne correspondent pas";
+            label.style.color = "#ef4444";
+        }
+    };
+
+    // ── Inscription ──────────────────────────────────────────
+    window.handleRegister = async () => {
+        const username = document
+            .getElementById("register-username")
+            .value.trim();
+        const email = document.getElementById("register-email").value.trim();
+        const password = document.getElementById("register-password").value;
+        const confirm = document.getElementById(
+            "register-password-confirm",
+        ).value;
+        const errorEl = document.getElementById("register-error");
+        const successEl = document.getElementById("register-success");
+        const btn = document.getElementById("register-btn");
+
+        errorEl.classList.add("hidden");
+        successEl.classList.add("hidden");
+
+        if (!email || !password || !confirm) {
+            return showError(
+                errorEl,
+                "Veuillez remplir tous les champs obligatoires.",
+            );
+        }
+        if (password.length < 8) {
+            return showError(
+                errorEl,
+                "Le mot de passe doit faire au moins 8 caractères.",
+            );
+        }
+        if (password !== confirm) {
+            return showError(
+                errorEl,
+                "Les mots de passe ne correspondent pas.",
+            );
+        }
+
+        btn.textContent = "Création…";
+        btn.disabled = true;
+
+        try {
+            const authData = await registerUser(email, password, username);
+            saveSession(authData);
+            successEl.textContent = "Compte créé ! Redirection…";
+            successEl.classList.remove("hidden");
+            setTimeout(() => (window.location.href = "/"), 1000);
+        } catch (err) {
+            console.log("err:", err);
+            console.log("err.data:", err?.data);
+            console.log("err.response:", err?.response);
+            showError(
+                errorEl,
+                JSON.stringify(err?.data) || err?.message || "Erreur inconnue",
+            );
+        } finally {
+            btn.textContent = "Créer mon compte";
+            btn.disabled = false;
+        }
+    };
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") window.handleRegister();
+    });
+
+    function showError(el, msg) {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+    }
+</script>
