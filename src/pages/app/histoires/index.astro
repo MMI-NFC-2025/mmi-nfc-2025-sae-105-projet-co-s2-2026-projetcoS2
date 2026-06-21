@@ -1,0 +1,98 @@
+---
+// @ts-nocheck
+import AppLayout from "../../../layouts/AppLayout.astro";
+---
+
+<AppLayout title="ZOZZO | Histoires">
+
+  <!-- Chargement -->
+  <div id="hist-loading" class="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+    <div class="h-10 w-10 animate-spin rounded-full border-4 border-zozzo-bleu-fonce border-t-transparent"></div>
+    <p class="text-sm text-gray-400 font-subtitle">Chargement…</p>
+  </div>
+
+  <!-- Erreur -->
+  <div id="hist-error" class="hidden px-6 py-10 text-center text-sm text-red-500"></div>
+
+  <!-- Liste des histoires -->
+  <div id="hist-content" class="hidden px-4 py-6 space-y-5 pb-10"></div>
+
+  <script>
+    // @ts-nocheck
+    import {
+      getHistoires,
+      getCouvertureUrl,
+      getCurrentUser,
+    } from "../../../lib/backend.js";
+
+    const loadingEl = document.getElementById("hist-loading");
+    const errorEl   = document.getElementById("hist-error");
+    const contentEl = document.getElementById("hist-content");
+
+    const FLECHE = `
+      <svg viewBox="0 0 60 24" class="h-7 w-14 sm:h-8 sm:w-16" fill="none">
+        <line x1="0" y1="12" x2="50" y2="12" stroke="var(--color-zozzo-jaune)" stroke-width="4" stroke-linecap="round"/>
+        <polyline points="38,3 54,12 38,21" stroke="var(--color-zozzo-jaune)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+    function buildCard(histoire, user) {
+      const isPremium = histoire.premium === true;
+      const isLocked  = isPremium && !user?.abonnement_actif;
+      const imgUrl    = getCouvertureUrl(histoire);
+      const onclick   = isLocked
+        ? `window.location.href='/app/premium'`
+        : `window.location.href='/app/histoires/detail?id=${histoire.id}'`;
+
+      // Image pleine largeur
+      const imgHTML = imgUrl
+        ? `<img src="${imgUrl}" alt="${histoire.titre}"
+            class="w-full object-cover h-[clamp(140px,38vw,220px)]"
+            onerror="this.style.display='none'" />`
+        : `<div class="flex w-full items-center justify-center bg-zozzo-beige h-[clamp(140px,38vw,220px)]">
+            <span class="text-5xl">📖</span>
+           </div>`;
+
+      return `
+        <div onclick="${onclick}"
+          class="cursor-pointer overflow-hidden rounded-2xl bg-white shadow-md transition active:scale-[0.98]">
+
+          <!-- Titre centré au-dessus -->
+          <p class="px-4 py-2 text-center font-subtitle text-sm font-semibold text-gray-700 sm:text-base">
+            ${histoire.titre}
+          </p>
+
+          <!-- Image + overlay + flèche superposée -->
+          <div class="relative">
+            ${imgHTML}
+            ${isLocked ? `
+              <div class="absolute inset-0 flex items-center justify-center bg-zozzo-overlay-dark-soft">
+                <img src="/images/shapes/lock.png" class="w-12 h-12 object-contain" />
+              </div>` : ""}
+            <!-- Flèche sur l'image, en bas à droite -->
+            <div class="absolute bottom-[10px] right-3">
+              ${FLECHE}
+            </div>
+          </div>
+
+        </div>`;
+    }
+
+    (async () => {
+      try {
+        const user     = getCurrentUser();
+        const histoires = await getHistoires();
+
+        loadingEl.style.display = "none";
+        contentEl.classList.remove("hidden");
+        contentEl.innerHTML = histoires.map(h => buildCard(h, user)).join("");
+
+      } catch (err) {
+        console.error("[ZOZZO] Histoires :", err);
+        loadingEl.style.display = "none";
+        errorEl.classList.remove("hidden");
+        errorEl.textContent = `Erreur : ${err?.data?.message || err?.message || String(err)}`;
+      }
+    })();
+  </script>
+
+</AppLayout>
